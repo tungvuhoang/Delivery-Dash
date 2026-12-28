@@ -169,3 +169,6 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Keep the small README previews directly in Git for browser rendering.
+docs/images/*.jpg       -filter -lfs -diff -merge -text
