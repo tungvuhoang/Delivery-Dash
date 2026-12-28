@@ -1,62 +1,105 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class Driver : MonoBehaviour
 {
     [SerializeField] float steerSpeed = 200f;
     [SerializeField] float regularSpeed = 5f;
     [SerializeField] float boostSpeed = 10f;
-    [SerializeField] TMP_Text boostText;
+    [SerializeField] InputActionAsset actions;
+    [SerializeField] GameObject boostPickup;
+    [SerializeField] GameAudio gameAudio;
+    [SerializeField, Min(0.1f)] float boostRespawnSeconds = 6f;
 
-    float currentSpeed;
+    Rigidbody2D body;
+    InputAction moveAction;
+    Vector3 startPosition;
+    Quaternion startRotation;
+    Vector2 input;
+    float respawnAt;
 
-    void Start()
+    public bool IsBoosting { get; private set; }
+
+    void Awake()
     {
-        SetBoost(false);
+        body = GetComponent<Rigidbody2D>();
+        startPosition = transform.position;
+        startRotation = transform.rotation;
+        body.simulated = false;
+        if (actions) moveAction = actions.FindAction("Player/Move");
+    }
+
+    public string ConfigurationError()
+    {
+        if (!body) return "Driver.Rigidbody2D";
+        if (!actions) return "Driver.actions";
+        if (moveAction == null) return "Player/Move";
+        if (!boostPickup) return "Driver.boostPickup";
+        return null;
+    }
+
+    public void ResetCar()
+    {
+        // The body is out of simulation on both the menu and the results screen.
+        transform.SetPositionAndRotation(startPosition, startRotation);
+        boostPickup.SetActive(true);
+    }
+
+    public void BeginRound()
+    {
+        ResetCar();
+        body.simulated = true;
+        body.position = startPosition;
+        body.rotation = startRotation.eulerAngles.z;
+        enabled = true;
+        moveAction.Enable();
+    }
+
+    void OnDisable()
+    {
+        moveAction?.Disable();
+        input = Vector2.zero;
+        IsBoosting = false;
+        if (gameAudio) gameAudio.StopEngine();
+        if (!body) return;
+        body.linearVelocity = Vector2.zero;
+        body.angularVelocity = 0f;
+        body.simulated = false;
     }
 
     void Update()
     {
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null) return;
+        input = moveAction.ReadValue<Vector2>();
+        if (gameAudio) gameAudio.UpdateEngine(body.linearVelocity.magnitude);
+        if (!boostPickup.activeSelf && Time.time >= respawnAt)
+        {
+            boostPickup.SetActive(true);
+        }
+    }
 
-        float move = 0f;
-        float steer = 0f;
-
-        if (keyboard.wKey.isPressed) move = 1f;
-        else if (keyboard.sKey.isPressed) move = -1f;
-
-        if (keyboard.aKey.isPressed) steer = 1f;
-        else if (keyboard.dKey.isPressed) steer = -1f;
-
-        transform.Rotate(0f, 0f, steer * steerSpeed * Time.deltaTime);
-        transform.Translate(0f, move * currentSpeed * Time.deltaTime, 0f);
+    void FixedUpdate()
+    {
+        float angle = body.rotation - input.x * steerSpeed * Time.fixedDeltaTime;
+        body.MoveRotation(angle);
+        float speed = IsBoosting ? boostSpeed : regularSpeed;
+        Vector2 forward = Quaternion.Euler(0f, 0f, angle) * Vector2.up;
+        body.linearVelocity = forward * (input.y * speed);
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Boost")) return;
-
-        SetBoost(true);
-        Destroy(other.gameObject);
+        if (!isActiveAndEnabled || other.gameObject != boostPickup) return;
+        IsBoosting = true;
+        if (gameAudio) gameAudio.Boost();
+        boostPickup.SetActive(false);
+        respawnAt = Time.time + boostRespawnSeconds;
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.collider.CompareTag("WorldCollision"))
-        {
-            SetBoost(false);
-        }
-    }
-
-    void SetBoost(bool isBoosting)
-    {
-        currentSpeed = isBoosting ? boostSpeed : regularSpeed;
-
-        if (boostText != null)
-        {
-            boostText.gameObject.SetActive(isBoosting);
-        }
+        if (!collision.collider.CompareTag("WorldCollision")) return;
+        IsBoosting = false;
+        if (gameAudio) gameAudio.Collision(collision.relativeVelocity.magnitude);
     }
 }

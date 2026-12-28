@@ -7,10 +7,29 @@ public class Spawner : MonoBehaviour
     [SerializeField] Transform[] spawnPoints;
 
     int lastIndex = -1;
+    public GameObject Target { get; private set; }
 
-    void Start()
+    public string ConfigurationError()
     {
-        SpawnPackage();
+        if (!packagePrefab) return "Spawner.packagePrefab";
+        if (!customerPrefab) return "Spawner.customerPrefab";
+        if (spawnPoints == null || spawnPoints.Length == 0) return "Spawner.spawnPoints";
+        for (int i = 0; i < spawnPoints.Length; i++)
+        {
+            if (!spawnPoints[i]) return $"Spawner.spawnPoints[{i}]";
+        }
+        return null;
+    }
+
+    public void Clear()
+    {
+        if (Target)
+        {
+            Target.SetActive(false);
+            Destroy(Target);
+        }
+        Target = null;
+        lastIndex = -1;
     }
 
     public void SpawnPackage()
@@ -38,6 +57,6 @@ public class Spawner : MonoBehaviour
         }
 
         lastIndex = index;
-        Instantiate(prefab, spawnPoints[index].position, Quaternion.identity);
+        Target = Instantiate(prefab, spawnPoints[index].position, Quaternion.identity);
     }
 }

@@ -1,0 +1,13 @@
+Sound effects
+Kenney, Interface Sounds (CC0 1.0)
+https://github.com/Calinou/kenney-interface-sounds
+Menu: click_001.wav
+Pickup: pluck_002.wav
+Delivery: confirmation_002.wav
+Boost: maximize_005.wav
+Collision: bong_001.wav
+Countdown: tick_004.wav
+TimeUp: error_005.wav
+
+Engine.wav — Racing Car Engine Sound Loops, loop_0.wav (CC0)
+https://github.com/yashimosh/border-run/blob/main/CREDITS.md
