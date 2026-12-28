@@ -3,6 +3,7 @@ using UnityEngine;
 public class Delivery : MonoBehaviour
 {
     [SerializeField] float pickupDestroyDelay = 0.3f;
+    [SerializeField] Spawner spawner;
 
     ParticleSystem packageEffect;
     bool hasPackage;
@@ -18,13 +19,17 @@ public class Delivery : MonoBehaviour
         {
             hasPackage = true;
             packageEffect.Play();
+            other.enabled = false;
             Destroy(other.gameObject, pickupDestroyDelay);
+            spawner.SpawnCustomer();
         }
         else if (other.CompareTag("Customer") && hasPackage)
         {
             hasPackage = false;
             packageEffect.Stop();
+            other.enabled = false;
             Destroy(other.gameObject);
+            spawner.SpawnPackage();
         }
     }
 }
