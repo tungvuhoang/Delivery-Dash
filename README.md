@@ -2,9 +2,9 @@
 
 Drive an ice cream van through a monster-filled neighborhood and deliver as many orders as you can in **60 seconds**. Each pickup reveals the next customer. Take a speed boost to make up time, but watch the fences and houses.
 
-**[Download for Windows](https://github.com/tungvuhoang/Delivery-Dash/releases/download/v1.0.0/DeliveryDash-Windows-x64.zip)** · **[Watch gameplay](https://github.com/tungvuhoang/Delivery-Dash/releases/download/v1.0.0/DeliveryDash-Gameplay.mp4)**
+**[Download for Windows](https://github.com/tungvuhoang/Delivery-Dash/releases/download/v1.0.1/DeliveryDash-Windows-x64.zip)** · **[Watch gameplay](https://github.com/tungvuhoang/Delivery-Dash/releases/download/v1.0.1/DeliveryDash-Gameplay.mp4)**
 
-[![Delivery Dash gameplay with the current objective, countdown and delivery score](docs/images/gameplay.jpg)](https://github.com/tungvuhoang/Delivery-Dash/releases/download/v1.0.0/DeliveryDash-Gameplay.mp4)
+[![Delivery Dash gameplay with the current objective, countdown and delivery score](docs/images/gameplay.jpg)](https://github.com/tungvuhoang/Delivery-Dash/releases/download/v1.0.1/DeliveryDash-Gameplay.mp4)
 
 ## Play
 
@@ -31,7 +31,7 @@ The main design challenge was keeping the next destination clear while the camer
 - **Orders** — [Spawner.cs](Assets/Scripts/Spawner.cs) chooses among six spawn points and skips the previous point. [Delivery.cs](Assets/Scripts/Delivery.cs) checks the active target before switching between package and customer. Only a completed delivery increases the score.
 - **Navigation** — [GameSession.cs](Assets/Scripts/GameSession.cs) projects the target into camera viewport coordinates, scales the direction to the HUD dimensions and places the arrow on the first edge the direction intersects. It reserves extra space at the top for the timer and status panels.
 - **Replay** — The menu, gameplay and results share one scene. Starting a new round resets the vehicle pose, score, package state, boost and timer. The camera snaps back to the starting position.
-- **Sound** — [GameAudio.cs](Assets/Scripts/GameAudio.cs) adjusts engine pitch and volume with speed, limits repeated collision sounds and plays a countdown during the last five seconds. A separate music source keeps the soundtrack playing across rounds in the Unity project.
+- **Sound** — [GameAudio.cs](Assets/Scripts/GameAudio.cs) adjusts engine pitch and volume with speed, limits repeated collision sounds and plays a countdown during the last five seconds. A separate music source keeps the soundtrack playing across rounds.
 
 ## Run from source
 
@@ -46,4 +46,4 @@ git lfs pull
 
 Add the folder to Unity Hub, open it with the editor version in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt), then open [SampleScene.unity](Assets/Scenes/SampleScene.unity) and press **Play**. For a local Windows build, install Windows Build Support and select Windows x86-64 in **File → Build Profiles**.
 
-[Asset credits](CREDITS.md)
+[Audio credits](Assets/Audio/Credits.txt)
